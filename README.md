@@ -10,8 +10,3 @@
 - **Fast Performance:** Lightweight setup optimized for responsive access.
 - **Customizable:** Easily adaptable for local network, gaming, web, or utility workloads.
 
-## Quick Setup
-1. Clone or download the server files to your machine:
-   ```bash
-   git clone <your-repository-url>
-   cd <your-server-folder>
