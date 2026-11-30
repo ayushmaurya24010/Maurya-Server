@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Connecting | Maurya Server</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Great+Vibes&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 20%, #071921 0%, #04080f 55%, #020408 100%);
+      color: #ffffff;
+      font-family: 'Outfit', sans-serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Ambient Orbs & Grid */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image: 
+        linear-gradient(rgba(16, 185, 129, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(37, 99, 235, 0.05) 1px, transparent 1px);
+      background-size: 40px 40px;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(110px);
+      opacity: 0.4;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .orb-green {
+      width: 360px;
+      height: 360px;
+      background: #10b981;
+      top: -60px;
+      left: 10%;
+    }
+
+    .orb-blue {
+      width: 380px;
+      height: 380px;
+      background: #2563eb;
+      bottom: -80px;
+      right: 10%;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 820px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 24px 20px;
+      gap: 22px;
+    }
+
+    /* Header */
+    .header-area {
+      text-align: center;
+    }
+
+    .cursive-title {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(2.8rem, 6vw, 4.2rem);
+      font-weight: 400;
+      padding: 4px 20px;
+      background: linear-gradient(115deg, #10b981, #34d399, #ffffff, #38bdf8, #2563eb, #10b981);
+      background-size: 250% 250%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: gradientFlow 4s ease infinite;
+      filter: drop-shadow(0 0 14px rgba(16, 185, 129, 0.45));
+    }
+
+    .status-badge {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 13px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      padding: 4px 14px;
+      border-radius: 9999px;
+    }
+
+    /* Terminal Window (DIR Commands) */
+    .terminal-window {
+      width: 100%;
+      background: rgba(5, 10, 18, 0.88);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: 16px;
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.7),
+        0 0 25px rgba(16, 185, 129, 0.15),
+        0 0 35px rgba(37, 99, 235, 0.15);
+      overflow: hidden;
+      backdrop-filter: blur(14px);
+    }
+
+    .terminal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      background: rgba(15, 23, 42, 0.9);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .dots {
+      display: flex;
+      gap: 7px;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+
+    .dot.red { background: #ef4444; }
+    .dot.yellow { background: #f59e0b; }
+    .dot.green { background: #10b981; }
+
+    .terminal-title {
+      font-family: 'Fira Code', monospace;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    .terminal-body {
+      height: 250px;
+      padding: 16px;
+      overflow-y: auto;
+      font-family: 'Fira Code', monospace;
+      font-size: 13px;
+      line-height: 1.65;
+      color: #a7f3d0;
+    }
+
+    .terminal-body::-webkit-scrollbar {
+      width: 6px;
+    }
+    .terminal-body::-webkit-scrollbar-thumb {
+      background: rgba(52, 211, 153, 0.3);
+      border-radius: 4px;
+    }
+
+    .cmd-line {
+      color: #38bdf8;
+      font-weight: 600;
+    }
+
+    .dir-item {
+      color: #cbd5e1;
+    }
+
+    .dir-highlight {
+      color: #34d399;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 8px;
+      height: 15px;
+      background: #34d399;
+      vertical-align: middle;
+      animation: blink 0.8s infinite;
+    }
+
+    @keyframes blink {
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0; }
+    }
+
+    /* Loading Progress Section */
+    .loader-section {
+      width: 100%;
+      background: rgba(10, 18, 30, 0.72);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 16px;
+      padding: 18px 22px;
+      backdrop-filter: blur(12px);
+    }
+
+    .loader-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+
+    .loader-label {
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+
+    .loader-percent {
+      font-family: 'Fira Code', monospace;
+      font-size: 18px;
+      font-weight: 600;
+      background: linear-gradient(90deg, #34d399, #38bdf8);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 14px;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 9999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #059669, #10b981, #06b6d4, #2563eb);
+      background-size: 200% 100%;
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.75);
+      transition: width 0.1s linear;
+      animation: gradientFlow 3s ease infinite;
+    }
+
+    @keyframes gradientFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Footer */
+    .footer {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      padding: 14px 20px;
+      text-align: center;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(4, 8, 15, 0.6);
+    }
+
+    .signature {
+      font-size: 14px;
+      color: #cbd5e1;
+    }
+
+    .signature span {
+      font-family: 'Great Vibes', cursive;
+      font-size: 25px;
+      margin-left: 5px;
+      padding: 0 8px;
+      background: linear-gradient(90deg, #34d399, #38bdf8, #34d399);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: gradientFlow 4s ease infinite;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="orb orb-green"></div>
+  <div class="orb orb-blue"></div>
+
+  <div class="container">
+    <div class="header-area">
+      <h1 class="cursive-title">Maurya Server</h1>
+      <div class="status-badge">Initializing Secure Connection...</div>
+    </div>
+
+    <!-- Command Prompt DIR Simulation -->
+    <div class="terminal-window">
+      <div class="terminal-header">
+        <div class="dots">
+          <span class="dot red"></span>
+          <span class="dot yellow"></span>
+          <span class="dot green"></span>
+        </div>
+        <div class="terminal-title">Administrator: C:\MauryaServer\System32\cmd.exe</div>
+        <div style="width: 36px;"></div>
+      </div>
+      <div class="terminal-body" id="terminalOutput"></div>
+    </div>
+
+    <!-- 10-Second Progress Bar -->
+    <div class="loader-section">
+      <div class="loader-info">
+        <span class="loader-label" id="statusText">Loading server modules & directories...</span>
+        <span class="loader-percent" id="percentText">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressBar"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p class="signature">Made by <span>Ayush Maurya</span></p>
+  </footer>
+
+  <script>
+    const terminalOutput = document.getElementById('terminalOutput');
+    const progressBar = document.getElementById('progressBar');
+    const percentText = document.getElementById('percentText');
+    const statusText = document.getElementById('statusText');
+
+    // Realistic DIR & Server Boot Commands
+    const commandLines = [
+      { text: 'Microsoft Windows [Version 10.0.22631.4460]', type: 'dir-item' },
+      { text: '(c) Maurya Server Corporation. All rights reserved.', type: 'dir-item' },
+      { text: '', type: 'dir-item' },
+      { text: 'C:\\Users\\AyushMaurya> cd C:\\MauryaServer\\Core', type: 'cmd-line' },
+      { text: 'C:\\MauryaServer\\Core> dir /s /b', type: 'cmd-line' },
+      { text: ' Volume in drive C is MAURYA_NVME_SSD', type: 'dir-item' },
+      { text: ' Volume Serial Number is 98A4-2026', type: 'dir-item' },
+      { text: ' Directory of C:\\MauryaServer\\Core', type: 'dir-highlight' },
+      { text: '11/30/2026  02:56 PM    <DIR>          Games_OptiProjects', type: 'dir-item' },
+      { text: '11/30/2026  02:56 PM    <DIR>          Apps_Workspace', type: 'dir-item' },
+      { text: '11/30/2026  02:56 PM    <DIR>          Code_Languages_PDF', type: 'dir-item' },
+      { text: '11/30/2026  02:56 PM    <DIR>          AI_Models_Neural', type: 'dir-item' },
+      { text: '11/30/2026  02:56 PM    <DIR>          Programs_Suite', type: 'dir-item' },
+      { text: '11/30/2026  02:56 PM    <DIR>          System_Optimizer', type: 'dir-item' },
+      { text: '               6 Dir(s)  256,840,122,368 bytes free', type: 'dir-highlight' },
+      { text: 'C:\\MauryaServer\\Core> net start MauryaEngine --protocol=TLS1.3', type: 'cmd-line' },
+      { text: '[OK] Mounting Code Language PDF Vault (HTML, CSS, JS, Python)...', type: 'dir-highlight' },
+      { text: '[OK] Linking OptiProjects Gaming Gateway...', type: 'dir-highlight' },
+      { text: '[OK] Initializing AI Models & System Optimizer...', type: 'dir-highlight' },
+      { text: '[SUCCESS] All services online! Launching Maurya Server Hub...', type: 'cmd-line' }
+    ];
+
+    // Print terminal lines spread across ~9.5 seconds
+    const totalDuration = 10000; // 10 seconds
+    const lineInterval = Math.floor((totalDuration - 800) / commandLines.length);
+
+    let lineIndex = 0;
+    function addTerminalLine() {
+      if (lineIndex < commandLines.length) {
+        const oldCursor = terminalOutput.querySelector('.cursor');
+        if (oldCursor) oldCursor.remove();
+
+        const div = document.createElement('div');
+        div.className = commandLines[lineIndex].type;
+        div.textContent = commandLines[lineIndex].text || '\u00A0';
+        terminalOutput.appendChild(div);
+
+        const cursor = document.createElement('span');
+        cursor.className = 'cursor';
+        terminalOutput.appendChild(cursor);
+
+        terminalOutput.scrollTop = terminalOutput.scrollHeight;
+        lineIndex++;
+        setTimeout(addTerminalLine, lineInterval);
+      }
+    }
+    addTerminalLine();
+
+    // Smooth 0% to 100% progress over 10 seconds
+    const startTime = Date.now();
+    const timer = setInterval(() => {
+      const elapsed = Date.now() - startTime;
+      const progress = Math.min(100, Math.floor((elapsed / totalDuration) * 100));
+
+      progressBar.style.width = progress + '%';
+      percentText.textContent = progress + '%';
+
+      if (progress < 30) {
+        statusText.textContent = 'Scanning server directories (DIR)...';
+      } else if (progress < 65) {
+        statusText.textContent = 'Loading Code Languages, AI Models & Apps...';
+      } else if (progress < 95) {
+        statusText.textContent = 'Optimizing connection & verifying modules...';
+      } else {
+        statusText.textContent = 'Connected! Redirecting to Maurya Server Hub...';
+      }
+
+      if (elapsed >= totalDuration) {
+        clearInterval(timer);
+        window.location.href = 'hub.html';
+      }
+    }, 50);
+  </script>
+</body>
+</html>
