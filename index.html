@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maurya Server</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+    <!-- Ambient Green & Blue Background Glow -->
+    <div class="bg-orb orb-green"></div>
+    <div class="bg-orb orb-blue"></div>
+    <div class="bg-grid"></div>
+
+    <main class="main-container">
+        <!-- Logo Section -->
+        <div class="navbar">
+            <img src="Logo.png" alt="Maurya Server Logo" class="logo-img">
+        </div>
+
+        <!-- Cursive Animated Title -->
+        <div class="name">
+            <h1 class="cursive-title" id="brand-title" aria-label="Maurya Server">Maurya Server</h1>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="button-group">
+            <button class="connect" onclick="window.location.href='body.html'">Connect</button>
+            <button class="connect" onclick="window.location.href='sign in.html'">Sign In</button>
+        </div>
+    </main>
+
+    <!-- Footer with Signature -->
+    <footer class="footer">
+        <p class="footer-text">© 2026 Maurya Server. All rights reserved.</p>
+        <p class="signature">Made by <span>Ayush Maurya</span></p>
+    </footer>
+
+    <script>
+        // Split title into individual interactive letters while preserving word spacing
+        const titleEl = document.getElementById('brand-title');
+        const text = titleEl.textContent.trim();
+        titleEl.innerHTML = '';
+
+        [...text].forEach((char, index) => {
+            if (char === ' ') {
+                const space = document.createElement('span');
+                space.className = 'letter-space';
+                space.innerHTML = '&nbsp;';
+                titleEl.appendChild(space);
+            } else {
+                const span = document.createElement('span');
+                span.className = 'letter';
+                span.textContent = char;
+                span.style.setProperty('--i', index);
+                titleEl.appendChild(span);
+            }
+        });
+    </script>
+</body>
+</html>
